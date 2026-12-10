@@ -300,6 +300,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cellWidth = 10;
     const cellHeight = 15;
     const gridFont = '12px ui-monospace, Consolas, monospace';
+    const crescentEnabled = false;
     const crescentShape = [
       '  ▗▄▟▀▘',
       ' ▄▓▛',
@@ -589,7 +590,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       recordTrail(point, connect);
       if (clicked) clickPoint = point;
       const distanceToMoon = Math.hypot(point.x - moon.x, point.y - moon.y);
-      if (distanceToMoon < moonInfluence) {
+      if (crescentEnabled && distanceToMoon < moonInfluence) {
         const strength = Math.min(1, (moonInfluence - distanceToMoon) / 95);
         const previousStrength = (moonSignal?.strength || 0) * fade(moonSignal, point.time, moonDuration);
         if (strength >= previousStrength) moonSignal = { strength, time: point.time };
