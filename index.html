@@ -285,11 +285,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cellHeight = 15;
     const gridFont = '12px ui-monospace, Consolas, monospace';
     const crescentShape = [
-      '  /',
-      ' /:',
-      '(:',
-      ' \\+',
-      '  \\--/'
+      '  ▗▄▟▀▘',
+      ' ▄▓▛',
+      '▗▓▓',
+      '▐▓▓',
+      '▝▓▓▖',
+      ' ▀▓▓▄',
+      '  ▝▀▜▓▙▖'
     ];
     const trailRadius = 9.6;
     const trailStep = 4;
@@ -408,7 +410,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const y = (row + .5) * cellHeight;
           const seed = hash(column, row);
           const markIndex = Math.floor(hash(column + 41, row + 53) * marks.length);
-          const moonMark = crescentShape[row - moonRow + 2]?.[column - moonColumn + 2]?.trim();
+          const moonMark = crescentShape[row - moonRow + 3]?.[column - moonColumn + 3]?.trim();
           const cell = { x, y, markIndex, seed, moonMark, baseAlpha: seed < .19 ? 0 : .045 + .13 * seed };
           cells.push(cell);
           if (moonMark) moonCells.push(cell);
