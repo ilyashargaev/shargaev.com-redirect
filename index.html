@@ -130,6 +130,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       pointer-events: none;
       mask-image: linear-gradient(102deg, #0004 5%, #0008 43%, #000 75%);
     }
+    .touch-surface {
+      position: absolute;
+      inset: 0;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .touch-surface, .intro {
+      touch-action: var(--background-gesture, auto);
+    }
+    .intro, .footer {
+      position: relative;
+      z-index: 1;
+    }
     .intro {
       align-self: center;
       width: fit-content;
@@ -242,6 +255,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <body>
   <main class="site">
     <canvas class="screen" aria-hidden="true"></canvas>
+    <div class="touch-surface" aria-hidden="true"></div>
     <section class="intro" aria-labelledby="intro-title">
       <h1 id="intro-title">Hi, I am Ilya</h1>
       <p>Entrepreneur. Construction. Products</p>
@@ -273,6 +287,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <script>
     const site = document.querySelector('.site');
     const screen = document.querySelector('.screen');
+    const gestureViewport = window.visualViewport;
+    const supportsTouchTrail = Boolean(gestureViewport && window.CSS?.supports('touch-action', 'pinch-zoom'));
     const context = screen.getContext('2d');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const glyphInput = document.getElementById('glyphs');
@@ -311,6 +327,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let moon = { x: 0, y: 0 };
     let trail = [];
     let pointer = null;
+    let activeTouchId = null;
+    let touchTrailEnabled = false;
     let clickPoint = null;
     let moonSignal = null;
     let frame = 0;
@@ -383,7 +401,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return (Math.imul(value ^ (value >>> 16), 2246822519) >>> 0) / 4294967296;
     }
 
+    function updateTouchAction() {
+      if (!supportsTouchTrail) return;
+      const { clientHeight, scrollHeight } = document.documentElement;
+      touchTrailEnabled = gestureViewport.scale <= 1.01;
+      const fittedGesture = scrollHeight > clientHeight + 2 ? 'pan-y pinch-zoom' : 'pinch-zoom';
+      site.style.setProperty('--background-gesture', touchTrailEnabled ? fittedGesture : 'auto');
+      if (!touchTrailEnabled) activeTouchId = null;
+    }
+
     function drawBase() {
+      updateTouchAction();
       const { width, height } = site.getBoundingClientRect();
       const scale = Math.min(devicePixelRatio || 1, 2);
       screen.width = Math.round(width * scale);
@@ -522,9 +550,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (active) frame = requestAnimationFrame(animate);
     }
 
-    function recordTrail(point) {
+    function recordTrail(point, connect) {
       const previous = pointer;
-      const continuous = previous && point.time - previous.time < 125;
+      const continuous = connect && previous?.input === point.input
+        && (point.input === 'touch' || point.time - previous.time < 125);
       const distance = continuous ? Math.hypot(point.x - previous.x, point.y - previous.y) : 0;
       point.distance = (previous?.distance || 0) + distance;
       pointer = point;
@@ -549,10 +578,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (trail.length > 220) trail.splice(0, trail.length - 220);
     }
 
-    function probe(event, clicked = false) {
+    function probe(event, clicked = false, connect = true) {
       const bounds = site.getBoundingClientRect();
-      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top, time: performance.now() };
-      recordTrail(point);
+      const point = {
+        x: event.clientX - bounds.left,
+        y: event.clientY - bounds.top,
+        time: performance.now(),
+        input: event.pointerType
+      };
+      recordTrail(point, connect);
       if (clicked) clickPoint = point;
       const distanceToMoon = Math.hypot(point.x - moon.x, point.y - moon.y);
       if (distanceToMoon < moonInfluence) {
@@ -564,11 +598,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     site.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'touch' && !event.target.closest('.footer')) probe(event);
+      if (event.pointerType === 'touch') {
+        if (event.pointerId === activeTouchId) probe(event);
+        return;
+      }
+      if (!event.target.closest('.footer')) probe(event);
     });
     site.addEventListener('pointerdown', event => {
-      if (event.button === 0 && !event.target.closest('.footer')) probe(event, true);
+      const touching = event.pointerType === 'touch';
+      if (touching && !event.isPrimary) {
+        activeTouchId = null;
+        return;
+      }
+      if (event.button !== 0 || event.target.closest('.footer')) return;
+      if (touching) {
+        if (supportsTouchTrail && !touchTrailEnabled) return;
+        activeTouchId = touchTrailEnabled ? event.pointerId : null;
+      }
+      probe(event, true, !touching);
     });
+    function endTouch(event) {
+      if (event.pointerId === activeTouchId) activeTouchId = null;
+    }
+    site.addEventListener('pointerup', endTouch);
+    site.addEventListener('pointercancel', endTouch);
+    site.addEventListener('lostpointercapture', endTouch);
+    window.addEventListener('blur', () => { activeTouchId = null; });
+    document.addEventListener('visibilitychange', () => { activeTouchId = null; });
+    window.addEventListener('resize', updateTouchAction);
+    gestureViewport?.addEventListener('resize', updateTouchAction);
     reducedMotion.addEventListener('change', () => {
       trail = [];
       draw(performance.now());
