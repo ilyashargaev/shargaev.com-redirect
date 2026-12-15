@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Ilya Shargaev. Entrepreneur: Construction, Products, People, AI. Dad of three boys. Californian. Burner.">
+  <meta name="description" content="Ilya Shargaev. Entrepreneur: Construction, Products, AI. Dad of three boys. Californian. Burner. The best part is who I get to build with.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
@@ -168,6 +168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       line-height: 1.75;
       letter-spacing: -.018em;
     }
+    .intro .closing-line { margin-block-start: 1.15em; text-wrap: balance; }
     .footer {
       display: flex;
       align-items: center;
@@ -269,18 +270,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <canvas class="screen" aria-hidden="true"></canvas>
     <div class="touch-surface" aria-hidden="true"></div>
     <section class="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title">Hi, I am Ilya</h1>
-      <p>Entrepreneur: Construction, Products, People, AI</p>
+      <h1 id="intro-title">Hi, I’m Ilya</h1>
+      <p>Entrepreneur: Construction, Products, AI</p>
       <p>Dad of three boys</p>
       <p>Californian</p>
       <p>Burner</p>
+      <p class="closing-line">The best part is who I get to build with</p>
     </section>
     <footer class="footer">
       <details class="effects">
         <summary class="effect-toggle">Effects</summary>
         <div class="effect-settings">
           <label for="glyphs">Background characters</label>
-          <input id="glyphs" type="text" value="0123456789ABCDEFHJKMNPQRTUVWXYZ+*=ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾊﾋﾎﾏﾐﾒﾗﾘﾚﾛ" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="glyph-hint">
+          <input id="glyphs" type="text" value="012479ABDEFJNQRUVX+ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾊﾋﾎﾏﾐﾒﾗﾘﾚﾛ" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="glyph-hint">
           <p id="glyph-hint" class="effect-hint" role="status" hidden>Enter at least one narrow character, such as 0, 1 or +</p>
           <div class="presets">
             <button type="button" data-glyphs="01">01</button>
@@ -291,10 +293,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <input id="rain-frequency" type="range" min="0" max="10" step="1" value="4" data-effect="frequency" data-unit="/10">
           <label class="effect-value" for="rain-brightness">Rain brightness <span id="rain-brightness-value" aria-hidden="true">68%</span></label>
           <input id="rain-brightness" type="range" min="0" max="100" step="1" value="68" data-effect="brightness" data-unit="%">
-          <label class="effect-value" for="rain-length">Tail length <span id="rain-length-value" aria-hidden="true">15 chars</span></label>
-          <input id="rain-length" type="range" min="4" max="32" step="1" value="15" data-effect="length" data-unit=" chars">
-          <label class="effect-value" for="rain-speed">Fall speed <span id="rain-speed-value" aria-hidden="true">100%</span></label>
-          <input id="rain-speed" type="range" min="40" max="160" step="5" value="100" data-effect="speed" data-unit="%">
+          <label class="effect-value" for="rain-length">Tail length <span id="rain-length-value" aria-hidden="true">17 chars</span></label>
+          <input id="rain-length" type="range" min="4" max="32" step="1" value="17" data-effect="length" data-unit=" chars">
+          <label class="effect-value" for="rain-speed">Fall speed <span id="rain-speed-value" aria-hidden="true">90%</span></label>
+          <input id="rain-speed" type="range" min="40" max="160" step="5" value="90" data-effect="speed" data-unit="%">
           <details class="effect-group">
             <summary>Line appearance</summary>
             <div class="effect-group-controls">
@@ -316,14 +318,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <label class="effect-switch"><input id="idle-enabled" type="checkbox" checked> Enable automatic rain</label>
               <label class="effect-value" for="idle-unlock">Unlock after <span id="idle-unlock-value" aria-hidden="true">30 lines</span></label>
               <input id="idle-unlock" type="range" min="1" max="100" step="1" value="30" data-effect="idleUnlock" data-unit=" lines">
-              <label class="effect-value" for="idle-wait">Idle delay <span id="idle-wait-value" aria-hidden="true">60 s</span></label>
-              <input id="idle-wait" type="range" min="5" max="180" step="1" value="60" data-effect="idleWait" data-unit=" s">
-              <label class="effect-value" for="idle-interval">Time between drops <span id="idle-interval-value" aria-hidden="true">2.85 s</span></label>
+              <label class="effect-value" for="idle-wait">Idle delay <span id="idle-wait-value" aria-hidden="true">5 s</span></label>
+              <input id="idle-wait" type="range" min="5" max="180" step="1" value="5" data-effect="idleWait" data-unit=" s">
+              <label class="effect-value" for="idle-interval">Interval per 8 columns <span id="idle-interval-value" aria-hidden="true">2.85 s</span></label>
               <input id="idle-interval" type="range" min="1" max="10" step="0.05" value="2.85" data-effect="idleInterval" data-unit=" s">
-              <label class="effect-value" for="idle-limit">Maximum at once <span id="idle-limit-value" aria-hidden="true">3 lines</span></label>
-              <input id="idle-limit" type="range" min="1" max="6" step="1" value="3" data-effect="idleLimit" data-unit=" lines">
-              <label class="effect-value" for="idle-brightness">Automatic brightness <span id="idle-brightness-value" aria-hidden="true">55%</span></label>
-              <input id="idle-brightness" type="range" min="0" max="100" step="1" value="55" data-effect="idleBrightness" data-unit="%">
+              <label class="effect-value" for="idle-limit">Maximum at once <span id="idle-limit-value" aria-hidden="true">25%</span></label>
+              <input id="idle-limit" type="range" min="1" max="100" step="1" value="25" data-effect="idlePercent" data-unit="%">
+              <label class="effect-value" for="idle-brightness">Automatic brightness <span id="idle-brightness-value" aria-hidden="true">100%</span></label>
+              <input id="idle-brightness" type="range" min="0" max="100" step="1" value="100" data-effect="idleBrightness" data-unit="%">
             </div>
           </details>
           <div class="presets">
@@ -428,6 +430,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         readout.textContent = label;
         input.setAttribute('aria-valuetext', label);
       }
+      updateIdleLimitLabel();
       if (settings.frequency !== previousFrequency) motionSamplesLeft = 0;
       brightness = settings.brightness / 100;
       if (brightness === 0 && previousBrightness > 0) stopIdleRain();
@@ -484,6 +487,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       columns = Math.ceil(width / cellWidth);
       rows = Math.ceil(height / cellHeight);
+      updateIdleLimitLabel();
+      const limit = idleColumnLimit();
+      let kept = 0;
+      streams = streams.filter(stream => {
+        if (!stream.idle) return true;
+        if (stream.column >= columns || kept >= limit) return false;
+        kept += 1;
+        return true;
+      });
       cells = [];
       litCells = new Set();
       for (let row = 0; row < rows; row += 1) {
@@ -580,6 +592,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (active) frame = requestAnimationFrame(animate);
     }
 
+    function updateIdleLimitLabel() {
+      const limit = idleColumnLimit();
+      const label = settings.idlePercent + '% (' + limit + (limit === 1 ? ' line)' : ' lines)');
+      document.getElementById('idle-limit-value').textContent = label;
+      document.getElementById('idle-limit').setAttribute('aria-valuetext', label);
+    }
+
+    function idleColumnLimit() {
+      const requested = Math.round(columns * settings.idlePercent / 100);
+      return Math.min(columns, maxStreams, Math.max(1, requested));
+    }
+
     function idleRainAllowed() {
       return idleEnabled.checked && userStreams >= settings.idleUnlock && pageActive && !document.hidden
         && !reducedMotion.matches && brightness > 0 && settings.idleBrightness > 0;
@@ -602,13 +626,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       const activeColumns = new Set(streams.filter(stream => stream.idle).map(stream => stream.column));
-      if (activeColumns.size < Math.min(settings.idleLimit, columns)) {
+      if (streams.length < maxStreams && activeColumns.size < idleColumnLimit()) {
         let column = Math.floor(Math.random() * columns);
         while (activeColumns.has(column)) column = (column + 1) % columns;
         addStream(column, 0, now, settings.idleBrightness / 100, true);
         if (!frame) frame = requestAnimationFrame(animate);
       }
-      scheduleIdleRain(settings.idleInterval * 1000 + 1100 * (Math.random() - .5));
+      // Keep the drop rate per eight columns consistent across screen widths.
+      const interval = settings.idleInterval * 1000 + 1100 * (Math.random() - .5);
+      scheduleIdleRain(Math.max(40, interval * 8 / Math.max(8, columns)));
     }
 
     function noteActivity() {
@@ -641,7 +667,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         travelRows = shortestTravel + Math.floor((longestTravel - shortestTravel + 1) * hash(id, 79));
       }
       streams.push({ id, column, row, start, step, gain, tailScale, travelRows, idle });
-      if (streams.length > maxStreams) streams.shift();
+      if (streams.length > maxStreams) {
+        const oldestIdle = streams.findIndex(stream => stream.idle);
+        streams.splice(Math.max(0, oldestIdle), 1);
+      }
     }
 
     function shouldEmitOnMove() {
