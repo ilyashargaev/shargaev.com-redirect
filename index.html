@@ -283,8 +283,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
           <label for="rain-brightness">Rain brightness</label>
           <input id="rain-brightness" type="range" min="0" max="100" value="68">
-          <label for="rain-length">Rain length <span id="length-value" aria-hidden="true">12</span></label>
-          <input id="rain-length" type="range" min="4" max="22" value="12">
+          <label for="rain-length">Rain length <span id="length-value" aria-hidden="true">15</span></label>
+          <input id="rain-length" type="range" min="4" max="22" value="15">
         </div>
       </details>
       <a class="linkedin" href="https://www.linkedin.com/in/ilya-shargaev/">LinkedIn</a>
@@ -308,6 +308,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const gridFont = '13px ui-monospace, Consolas, monospace';
     const stillDuration = 360;
     const maxStreams = 120;
+    const idleUnlockStreams = 30;
+    const idleDelay = 60000;
+    const maxIdleStreams = 3;
     const fieldColor = '156,162,160';
     let marks = [];
     let acceptedGlyphs = glyphInput.defaultValue;
@@ -321,6 +324,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let streamId = 0;
     let motionSamplesLeft = 0;
     let motionDropsLeft = 0;
+    let userStreams = 0;
+    let lastInputAt = performance.now();
+    let idleTimer = null;
+    let pageActive = true;
     let lastPoint = null;
     let stillMark = null;
     let activeTouchId = null;
@@ -360,7 +367,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         marks = Array.from(new Set(validMarks));
         acceptedGlyphs = marks.join('');
       }
+      const previousBrightness = brightness;
       brightness = brightnessInput.valueAsNumber / 100;
+      if (brightness === 0 && previousBrightness > 0) stopIdleRain();
+      if (brightness > 0 && previousBrightness === 0) noteActivity();
       brightnessInput.setAttribute('aria-valuetext', brightnessInput.value + '%');
       rainLength = lengthInput.valueAsNumber;
       lengthValue.textContent = rainLength;
@@ -468,7 +478,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const cell = cellAt(stream.column, stream.row + offset);
             if (!cell) continue;
             const gap = head - offset;
-            const tail = gap === 0 ? 1 : .57 * (1 - (gap - 1) / length) ** 1.75;
+            const tail = gap === 0 ? .94 : .46 * (1 - (gap - 1) / length) ** 1.45;
             const endFade = Math.min(1, (stream.travelRows - offset) / 4);
             const alpha = brightness * stream.gain * tail * endFade;
             if (alpha < .014 || alpha <= (lights.get(cell)?.alpha ?? 0)) continue;
@@ -511,7 +521,51 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (active) frame = requestAnimationFrame(animate);
     }
 
-    function addStream(column, row, start, gain) {
+    function idleRainAllowed() {
+      return userStreams >= idleUnlockStreams && pageActive && !document.hidden
+        && !reducedMotion.matches && brightness > 0;
+    }
+
+    function scheduleIdleRain(delay = idleDelay) {
+      if (idleTimer === null && idleRainAllowed()) {
+        idleTimer = setTimeout(emitIdleRain, delay);
+      }
+    }
+
+    function emitIdleRain() {
+      idleTimer = null;
+      if (!idleRainAllowed()) return;
+      const now = performance.now();
+      const remaining = idleDelay - (now - lastInputAt);
+      if (remaining > 0) {
+        scheduleIdleRain(remaining);
+        return;
+      }
+
+      const activeColumns = new Set(streams.filter(stream => stream.idle).map(stream => stream.column));
+      if (activeColumns.size < Math.min(maxIdleStreams, columns)) {
+        let column = Math.floor(Math.random() * columns);
+        while (activeColumns.has(column)) column = (column + 1) % columns;
+        addStream(column, 0, now, .55, true);
+        if (!frame) frame = requestAnimationFrame(animate);
+      }
+      scheduleIdleRain(2300 + 1100 * Math.random());
+    }
+
+    function noteActivity() {
+      lastInputAt = performance.now();
+      scheduleIdleRain();
+    }
+
+    function stopIdleRain() {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+      const before = streams.length;
+      streams = streams.filter(stream => !stream.idle);
+      if (streams.length !== before) draw(performance.now());
+    }
+
+    function addStream(column, row, start, gain, idle = false) {
       if (!cellAt(column, row)) return;
       const id = ++streamId;
       const rate = hash(id, 93);
@@ -526,14 +580,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const shortestTravel = Math.min(10, Math.ceil(longestTravel / 2));
         travelRows = shortestTravel + Math.floor((longestTravel - shortestTravel + 1) * hash(id, 79));
       }
-      streams.push({ id, column, row, start, step, gain, tailScale, travelRows });
+      streams.push({ id, column, row, start, step, gain, tailScale, travelRows, idle });
       if (streams.length > maxStreams) streams.shift();
     }
 
     function shouldEmitOnMove() {
       if (motionSamplesLeft === 0) {
         motionSamplesLeft = 10;
-        motionDropsLeft = 6;
+        motionDropsLeft = 4;
       }
       const emit = Math.random() * motionSamplesLeft < motionDropsLeft;
       motionSamplesLeft -= 1;
@@ -545,7 +599,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const startRow = Math.min(row + 2, rows - 1);
       if (startRow <= row || (!pressed && !shouldEmitOnMove())) return;
       if (reducedMotion.matches) stillMark = { column, row: startRow, time };
-      else addStream(column, startRow, time, pressed ? 1 : .79);
+      else {
+        addStream(column, startRow, time, pressed ? 1 : .79);
+        if (userStreams < idleUnlockStreams && ++userStreams === idleUnlockStreams) noteActivity();
+      }
       if (!frame) frame = requestAnimationFrame(animate);
     }
 
@@ -612,10 +669,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     site.addEventListener('lostpointercapture', endTouch);
     site.addEventListener('pointerleave', () => { lastPoint = null; });
     window.addEventListener('blur', resetPointer);
-    document.addEventListener('visibilitychange', resetPointer);
+    for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) {
+      document.addEventListener(type, noteActivity, { capture: true, passive: true });
+    }
+    window.addEventListener('scroll', noteActivity, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      resetPointer();
+      if (document.hidden) stopIdleRain();
+      else noteActivity();
+    });
+    window.addEventListener('pagehide', () => {
+      pageActive = false;
+      resetPointer();
+      stopIdleRain();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        pageActive = true;
+        noteActivity();
+      }
+    });
     window.addEventListener('resize', updateTouchAction);
     gestureViewport?.addEventListener('resize', updateTouchAction);
     reducedMotion.addEventListener('change', () => {
+      stopIdleRain();
+      noteActivity();
       streams = [];
       stillMark = null;
       lastPoint = null;
