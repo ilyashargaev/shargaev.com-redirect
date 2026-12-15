@@ -193,17 +193,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
-      color: #858885;
+      color: transparent;
       font: 400 .6875rem/1.3 "Source Code Pro", ui-monospace, monospace;
       cursor: pointer;
       list-style: none;
     }
     .effect-toggle::-webkit-details-marker { display: none; }
     .effects[open] .effect-toggle,
-    .effect-toggle:hover,
     .effect-toggle:focus-visible { color: #bec0be; }
     @media (hover: hover) and (pointer: fine) {
-      .effects:not([open]) .effect-toggle:not(:hover):not(:focus-visible) { color: transparent; }
+      .effect-toggle:hover { color: #bec0be; }
     }
     .effect-settings {
       position: absolute;
