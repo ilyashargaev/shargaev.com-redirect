@@ -220,6 +220,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: #202123;
     }
     .effect-settings input { min-width: 0; font: inherit; }
+    .effect-value { display: flex; justify-content: space-between; gap: .5rem; }
+    .effect-value span { flex: none; color: #a7b5ad; font-variant-numeric: tabular-nums; }
+    .effect-group { border-top: 1px solid #434744; }
+    .effect-group summary { padding: .5rem 0 .15rem; cursor: pointer; }
+    .effect-group-controls { display: grid; gap: .5rem; padding: .65rem 0 .25rem; }
+    .effect-switch { display: flex; align-items: center; gap: .5rem; }
+    .effect-switch input { margin: 0; accent-color: #97b4a4; }
     #glyphs {
       width: 100%;
       min-height: 2.35rem;
@@ -279,12 +286,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <button type="button" data-glyphs="01">01</button>
             <button type="button" data-glyphs=".:;,/|+~">Symbols</button>
             <button type="button" data-glyphs="">Mix</button>
+          </div>
+          <label class="effect-value" for="rain-frequency">Move frequency <span id="rain-frequency-value" aria-hidden="true">4/10</span></label>
+          <input id="rain-frequency" type="range" min="0" max="10" step="1" value="4" data-effect="frequency" data-unit="/10">
+          <label class="effect-value" for="rain-brightness">Rain brightness <span id="rain-brightness-value" aria-hidden="true">68%</span></label>
+          <input id="rain-brightness" type="range" min="0" max="100" step="1" value="68" data-effect="brightness" data-unit="%">
+          <label class="effect-value" for="rain-length">Tail length <span id="rain-length-value" aria-hidden="true">15 chars</span></label>
+          <input id="rain-length" type="range" min="4" max="32" step="1" value="15" data-effect="length" data-unit=" chars">
+          <label class="effect-value" for="rain-speed">Fall speed <span id="rain-speed-value" aria-hidden="true">100%</span></label>
+          <input id="rain-speed" type="range" min="40" max="160" step="5" value="100" data-effect="speed" data-unit="%">
+          <details class="effect-group">
+            <summary>Line appearance</summary>
+            <div class="effect-group-controls">
+              <label class="effect-value" for="head-brightness">Head brightness <span id="head-brightness-value" aria-hidden="true">94%</span></label>
+              <input id="head-brightness" type="range" min="0" max="100" step="1" value="94" data-effect="headBrightness" data-unit="%">
+              <label class="effect-value" for="tail-brightness">Tail brightness <span id="tail-brightness-value" aria-hidden="true">46%</span></label>
+              <input id="tail-brightness" type="range" min="0" max="100" step="1" value="46" data-effect="tailBrightness" data-unit="%">
+              <label class="effect-value" for="tail-fade">Tail fade speed <span id="tail-fade-value" aria-hidden="true">145%</span></label>
+              <input id="tail-fade" type="range" min="50" max="250" step="5" value="145" data-effect="tailFade" data-unit="%">
+              <label class="effect-value" for="early-fade">Fade before bottom <span id="early-fade-value" aria-hidden="true">40%</span></label>
+              <input id="early-fade" type="range" min="0" max="100" step="1" value="40" data-effect="earlyFade" data-unit="%">
+              <label class="effect-value" for="short-travel">Short fall distance <span id="short-travel-value" aria-hidden="true">21 rows</span></label>
+              <input id="short-travel" type="range" min="4" max="50" step="1" value="21" data-effect="shortTravel" data-unit=" rows">
+            </div>
+          </details>
+          <details class="effect-group">
+            <summary>Automatic rain</summary>
+            <div class="effect-group-controls" id="idle-controls">
+              <label class="effect-switch"><input id="idle-enabled" type="checkbox" checked> Enable automatic rain</label>
+              <label class="effect-value" for="idle-unlock">Unlock after <span id="idle-unlock-value" aria-hidden="true">30 lines</span></label>
+              <input id="idle-unlock" type="range" min="1" max="100" step="1" value="30" data-effect="idleUnlock" data-unit=" lines">
+              <label class="effect-value" for="idle-wait">Idle delay <span id="idle-wait-value" aria-hidden="true">60 s</span></label>
+              <input id="idle-wait" type="range" min="5" max="180" step="1" value="60" data-effect="idleWait" data-unit=" s">
+              <label class="effect-value" for="idle-interval">Time between drops <span id="idle-interval-value" aria-hidden="true">2.85 s</span></label>
+              <input id="idle-interval" type="range" min="1" max="10" step="0.05" value="2.85" data-effect="idleInterval" data-unit=" s">
+              <label class="effect-value" for="idle-limit">Maximum at once <span id="idle-limit-value" aria-hidden="true">3 lines</span></label>
+              <input id="idle-limit" type="range" min="1" max="6" step="1" value="3" data-effect="idleLimit" data-unit=" lines">
+              <label class="effect-value" for="idle-brightness">Automatic brightness <span id="idle-brightness-value" aria-hidden="true">55%</span></label>
+              <input id="idle-brightness" type="range" min="0" max="100" step="1" value="55" data-effect="idleBrightness" data-unit="%">
+            </div>
+          </details>
+          <div class="presets">
             <button type="button" id="reset-effects">Reset</button>
           </div>
-          <label for="rain-brightness">Rain brightness</label>
-          <input id="rain-brightness" type="range" min="0" max="100" value="68">
-          <label for="rain-length">Rain length <span id="length-value" aria-hidden="true">15</span></label>
-          <input id="rain-length" type="range" min="4" max="22" value="15">
         </div>
       </details>
       <a class="linkedin" href="https://www.linkedin.com/in/ilya-shargaev/">LinkedIn</a>
@@ -299,23 +343,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const glyphInput = document.getElementById('glyphs');
     const glyphHint = document.getElementById('glyph-hint');
-    const brightnessInput = document.getElementById('rain-brightness');
-    const lengthInput = document.getElementById('rain-length');
-    const lengthValue = document.getElementById('length-value');
+    const effectRanges = Array.from(document.querySelectorAll('[data-effect]'), input => ({
+      input,
+      name: input.dataset.effect,
+      unit: input.dataset.unit,
+      readout: document.getElementById(input.id + '-value')
+    }));
+    const idleEnabled = document.getElementById('idle-enabled');
+    const idleControls = document.getElementById('idle-controls');
+    const settings = {};
     const settingsKey = 'shargaev.symbol-rain.v1';
     const cellWidth = 14;
     const cellHeight = 20;
     const gridFont = '13px ui-monospace, Consolas, monospace';
     const stillDuration = 360;
     const maxStreams = 120;
-    const idleUnlockStreams = 30;
-    const idleDelay = 60000;
-    const maxIdleStreams = 3;
     const fieldColor = '156,162,160';
     let marks = [];
     let acceptedGlyphs = glyphInput.defaultValue;
-    let brightness = brightnessInput.valueAsNumber / 100;
-    let rainLength = lengthInput.valueAsNumber;
+    let brightness = 0;
     let columns = 0;
     let rows = 0;
     let cells = [];
@@ -340,8 +386,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       try {
         const saved = JSON.parse(localStorage.getItem(settingsKey));
         if (typeof saved?.glyphs === 'string') glyphInput.value = saved.glyphs.slice(0, 64);
-        if (Number.isFinite(saved?.brightness)) brightnessInput.value = saved.brightness;
-        if (Number.isFinite(saved?.length)) lengthInput.value = saved.length;
+        for (const { input, name } of effectRanges) {
+          const value = saved?.[name];
+          if (Number.isFinite(value)) input.value = Math.min(+input.max, Math.max(+input.min, value));
+        }
+        if (typeof saved?.idleEnabled === 'boolean') idleEnabled.checked = saved.idleEnabled;
       } catch {
         // Local storage may be unavailable or hold older settings.
       }
@@ -367,22 +416,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         marks = Array.from(new Set(validMarks));
         acceptedGlyphs = marks.join('');
       }
+      readRainSettings();
+    }
+
+    function readRainSettings() {
+      const previousFrequency = settings.frequency;
       const previousBrightness = brightness;
-      brightness = brightnessInput.valueAsNumber / 100;
+      for (const { input, name, unit, readout } of effectRanges) {
+        settings[name] = input.valueAsNumber;
+        const label = input.value + unit;
+        readout.textContent = label;
+        input.setAttribute('aria-valuetext', label);
+      }
+      if (settings.frequency !== previousFrequency) motionSamplesLeft = 0;
+      brightness = settings.brightness / 100;
       if (brightness === 0 && previousBrightness > 0) stopIdleRain();
       if (brightness > 0 && previousBrightness === 0) noteActivity();
-      brightnessInput.setAttribute('aria-valuetext', brightnessInput.value + '%');
-      rainLength = lengthInput.valueAsNumber;
-      lengthValue.textContent = rainLength;
-      lengthInput.setAttribute('aria-valuetext', rainLength + ' characters');
     }
 
     function saveEffects() {
       try {
         localStorage.setItem(settingsKey, JSON.stringify({
           glyphs: acceptedGlyphs,
-          brightness: brightnessInput.valueAsNumber,
-          length: rainLength
+          ...settings,
+          idleEnabled: idleEnabled.checked
         }));
       } catch {
         // Effects still work for the current page.
@@ -461,7 +518,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function tailLength(stream) {
-      return Math.max(1, Math.round(rainLength * stream.tailScale));
+      return Math.max(1, Math.round(settings.length * stream.tailScale));
     }
 
     function draw(now) {
@@ -478,7 +535,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const cell = cellAt(stream.column, stream.row + offset);
             if (!cell) continue;
             const gap = head - offset;
-            const tail = gap === 0 ? .94 : .46 * (1 - (gap - 1) / length) ** 1.45;
+            const tail = gap === 0
+              ? settings.headBrightness / 100
+              : settings.tailBrightness / 100 * (1 - (gap - 1) / length) ** (settings.tailFade / 100);
             const endFade = Math.min(1, (stream.travelRows - offset) / 4);
             const alpha = brightness * stream.gain * tail * endFade;
             if (alpha < .014 || alpha <= (lights.get(cell)?.alpha ?? 0)) continue;
@@ -522,11 +581,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function idleRainAllowed() {
-      return userStreams >= idleUnlockStreams && pageActive && !document.hidden
-        && !reducedMotion.matches && brightness > 0;
+      return idleEnabled.checked && userStreams >= settings.idleUnlock && pageActive && !document.hidden
+        && !reducedMotion.matches && brightness > 0 && settings.idleBrightness > 0;
     }
 
-    function scheduleIdleRain(delay = idleDelay) {
+    function scheduleIdleRain(delay = settings.idleWait * 1000) {
       if (idleTimer === null && idleRainAllowed()) {
         idleTimer = setTimeout(emitIdleRain, delay);
       }
@@ -536,20 +595,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       idleTimer = null;
       if (!idleRainAllowed()) return;
       const now = performance.now();
-      const remaining = idleDelay - (now - lastInputAt);
+      const remaining = settings.idleWait * 1000 - (now - lastInputAt);
       if (remaining > 0) {
         scheduleIdleRain(remaining);
         return;
       }
 
       const activeColumns = new Set(streams.filter(stream => stream.idle).map(stream => stream.column));
-      if (activeColumns.size < Math.min(maxIdleStreams, columns)) {
+      if (activeColumns.size < Math.min(settings.idleLimit, columns)) {
         let column = Math.floor(Math.random() * columns);
         while (activeColumns.has(column)) column = (column + 1) % columns;
-        addStream(column, 0, now, .55, true);
+        addStream(column, 0, now, settings.idleBrightness / 100, true);
         if (!frame) frame = requestAnimationFrame(animate);
       }
-      scheduleIdleRain(2300 + 1100 * Math.random());
+      scheduleIdleRain(settings.idleInterval * 1000 + 1100 * (Math.random() - .5));
     }
 
     function noteActivity() {
@@ -570,14 +629,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const id = ++streamId;
       const rate = hash(id, 93);
       const slow = hash(id, 107) > .94;
-      const step = slow ? 210 + 90 * rate : 90 + 70 * rate;
+      const baseStep = slow ? 210 + 90 * rate : 90 + 70 * rate;
+      const step = baseStep * (100 / settings.speed);
       const shape = hash(id, 165);
       const tailScale = shape < .23 ? .24 : shape < .67 ? .65 : 1.23;
       const remainingRows = rows - row;
       let travelRows = Infinity;
-      if (remainingRows > 6 && hash(id, 127) < .4) {
-        const longestTravel = Math.min(21, remainingRows - 3);
-        const shortestTravel = Math.min(10, Math.ceil(longestTravel / 2));
+      if (remainingRows > 6 && hash(id, 127) < settings.earlyFade / 100) {
+        const longestTravel = Math.min(settings.shortTravel, remainingRows - 3);
+        const shortestTravel = Math.min(Math.floor(settings.shortTravel / 2), Math.ceil(longestTravel / 2));
         travelRows = shortestTravel + Math.floor((longestTravel - shortestTravel + 1) * hash(id, 79));
       }
       streams.push({ id, column, row, start, step, gain, tailScale, travelRows, idle });
@@ -587,7 +647,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function shouldEmitOnMove() {
       if (motionSamplesLeft === 0) {
         motionSamplesLeft = 10;
-        motionDropsLeft = 4;
+        motionDropsLeft = settings.frequency;
       }
       const emit = Math.random() * motionSamplesLeft < motionDropsLeft;
       motionSamplesLeft -= 1;
@@ -601,7 +661,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (reducedMotion.matches) stillMark = { column, row: startRow, time };
       else {
         addStream(column, startRow, time, pressed ? 1 : .79);
-        if (userStreams < idleUnlockStreams && ++userStreams === idleUnlockStreams) noteActivity();
+        userStreams += 1;
+        if (userStreams === settings.idleUnlock) noteActivity();
       }
       if (!frame) frame = requestAnimationFrame(animate);
     }
@@ -700,13 +761,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       draw(performance.now());
     });
     glyphInput.addEventListener('input', changeGlyphs);
-    [brightnessInput, lengthInput].forEach(slider => {
-      slider.addEventListener('input', () => {
-        readEffects();
+    for (const input of [...effectRanges.map(range => range.input), idleEnabled]) {
+      input.addEventListener('input', () => {
+        readRainSettings();
+        if (idleControls.contains(input)) {
+          stopIdleRain();
+          noteActivity();
+        }
         draw(performance.now());
-        saveEffects();
       });
-    });
+      input.addEventListener('change', saveEffects);
+    }
     document.querySelectorAll('[data-glyphs]').forEach(button => {
       button.addEventListener('click', () => {
         glyphInput.value = button.dataset.glyphs || glyphInput.defaultValue;
@@ -715,9 +780,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     });
     document.getElementById('reset-effects').addEventListener('click', () => {
       glyphInput.value = glyphInput.defaultValue;
-      brightnessInput.value = brightnessInput.defaultValue;
-      lengthInput.value = lengthInput.defaultValue;
+      for (const { input } of effectRanges) input.value = input.defaultValue;
+      idleEnabled.checked = idleEnabled.defaultChecked;
+      stopIdleRain();
       changeGlyphs();
+      noteActivity();
     });
     restoreEffects();
     drawBase();
