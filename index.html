@@ -469,7 +469,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if (!cell) continue;
             const gap = head - offset;
             const tail = gap === 0 ? 1 : .57 * (1 - (gap - 1) / length) ** 1.75;
-            const alpha = brightness * stream.gain * tail;
+            const endFade = Math.min(1, (stream.travelRows - offset) / 4);
+            const alpha = brightness * stream.gain * tail * endFade;
             if (alpha < .014 || alpha <= (lights.get(cell)?.alpha ?? 0)) continue;
             const flicker = hash(stream.id + 57, offset) > .72 ? Math.floor(age / 420) : 0;
             const markIndex = Math.floor(hash(stream.id + flicker + 31, offset + 71) * marks.length);
@@ -518,9 +519,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const step = slow ? 210 + 90 * rate : 90 + 70 * rate;
       const shape = hash(id, 165);
       const tailScale = shape < .23 ? .24 : shape < .67 ? .65 : 1.23;
-      const travelRows = id % 2 === 0
-        ? Infinity
-        : Math.min(16 + Math.floor(11 * hash(id, 79)), Math.ceil(2900 / step));
+      const remainingRows = rows - row;
+      let travelRows = Infinity;
+      if (remainingRows > 6 && hash(id, 127) < .4) {
+        const longestTravel = Math.min(21, remainingRows - 3);
+        const shortestTravel = Math.min(10, Math.ceil(longestTravel / 2));
+        travelRows = shortestTravel + Math.floor((longestTravel - shortestTravel + 1) * hash(id, 79));
+      }
       streams.push({ id, column, row, start, step, gain, tailScale, travelRows });
       if (streams.length > maxStreams) streams.shift();
     }
